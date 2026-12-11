@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Music Streaming Trends — Design &amp; Documentation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>2026 Music Streaming Trends</h1>
+    <nav>
+      <a href="index.html">Visualization</a> |
+      <a href="docs.html" aria-current="page">Design &amp; Documentation</a>
+    </nav>
+  </header>
+
+  <main class="docs-container">
+    <!-- Quick Section Navigation -->
+    <nav class="docs-toc" aria-label="Documentation sections">
+      <a href="#video-demo">Video Demo</a>
+      <a href="#dataset-overview">Dataset Overview</a>
+      <a href="#design-process">Design Process &amp; Iterations</a>
+      <a href="#design-rationale">Design Rationale</a>
+      <a href="#data-insights">Insight &amp; Data Exploration</a>
+    </nav>
+
+    <!-- 1. Video Demonstration Placeholder (Step 4) -->
+    <section id="video-demo" class="docs-section">
+      <h2>Project Video Demonstration</h2>
+      <p class="section-lead">
+        A 2-4 minute walkthrough demonstrating the interactive filtering, brush-to-zoom timeline
+        exploration, and key analytical findings across all three coordinated D3.js views.
+      </p>
+      <div class="video-wrapper">
+        <iframe
+            src="https://www.youtube.com/embed/6I4u_3Sqy0w"
+            title="2026 Music Streaming Trends — Interactive Visualization Demonstration"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+        </iframe>
+      </div>
+    </section>
+
+    <!-- 2. Dataset Overview -->
+    <section id="dataset-overview" class="docs-section">
+      <h2>Dataset Overview</h2>
+      <p>
+        This project visualizes <code>music_streaming_hits_charts_2026.csv</code>, a cross-platform
+        streaming dataset comprising <strong>2,568 tracks</strong> and <strong>22 attributes</strong>
+        capturing song metadata, release chronology, and chart performance in 2026. Rather than
+        crowding the interface with low-signal metadata, the dashboard parses and coordinates a
+        focused analytical subset of core and derived variables:
+      </p>
+      <ul class="docs-list">
+        <li>
+          <strong><code>primary_genre</code> (Grouped into Top 6 + <code>"Other"</code>):</strong>
+          Isolates the six largest named genres in the dataset—<code>Pop</code>, <code>Metal</code>,
+          <code>Alternative</code>, <code>Brazilian Music</code>, <code>Asian Music</code>, and
+          <code>Reggaeton</code>—while aggregating long-tail subgenres into <code>"Other"</code> so
+          categories remain legible across legends and grouped bars.
+        </li>
+        <li>
+          <strong><code>popularity_tier</code>:</strong> Pre-classified ordinal performance tiers
+          ordered from highest to lowest reach: <code>Mega-Hit (Rank &gt;=900k)</code>,
+          <code>High (700k-899k)</code>, <code>Moderate (500k-699k)</code>, and
+          <code>Niche (&lt;500k)</code>.
+        </li>
+        <li>
+          <strong><code>deezer_rank</code>:</strong> Continuous numeric popularity score parsed
+          for granular scatter-plot positioning, genre sorting by mean rank, and duration-bracket
+          averaging.
+        </li>
+        <li>
+          <strong><code>release_date</code>:</strong> ISO date strings (<code>YYYY-MM-DD</code>)
+          parsed via <code>d3.timeParse("%Y-%m-%d")</code> into JavaScript <code>Date</code> objects
+          spanning 1936 through 2026.
+        </li>
+        <li>
+          <strong><code>duration_sec</code> &amp; Derived <code>duration_bracket</code>:</strong>
+          Raw track length in seconds binned into seven ordered 30-second intervals
+          (<code>&lt;2:30</code>, <code>2:30-3:00</code>, <code>3:00-3:30</code>,
+          <code>3:30-4:00</code>, <code>4:00-4:30</code>, <code>4:30-5:00</code>, and
+          <code>&gt;5:00</code>) to compare track volume against average chart performance.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3. Design Process & Iterations -->
+    <section id="design-process" class="docs-section">
+      <h2>Design Process &amp; Iterative Development</h2>
+      <p>
+        Before writing D3.js code, each analytical question was sketched on paper to evaluate visual
+        encodings and layout trade-offs. Those initial designs were then tested against the real
+        2,568-track distribution through exploratory plotting and four incremental implementation builds.
+      </p>
+
+      <h3>Hand-Drawn Sketches &amp; Encoding Trade-Offs</h3>
+      <div class="figure-grid figure-grid--3col">
+        <figure class="docs-figure">
+          <img
+            src="images/sketch-q1-genre-bars.jpg"
+            alt="Hand-drawn sketch comparing a grouped bar chart against a stacked bar chart for genre popularity tiers"
+          />
+          <figcaption>
+            <strong>Sketch 1 — Genre vs. Popularity Tier:</strong> Evaluated a
+            <em>Grouped Bar Graph</em> against a <em>Stacked Bar Graph</em>. The grouped layout was
+            selected because placing all four popularity tiers on a common <code>y = 0</code> baseline
+            enables accurate side-by-side length comparisons within and across genres, whereas stacked
+            segments make upper-tier magnitudes difficult to judge.
+          </figcaption>
+        </figure>
+
+        <figure class="docs-figure">
+          <img
+            src="images/sketch-q2-timeline.jpg"
+            alt="Hand-drawn sketch comparing a genre-colored scatter plot against an aggregated line graph for release date versus Deezer rank"
+          />
+          <figcaption>
+            <strong>Sketch 2 — Release Timeline vs. Deezer Rank:</strong> Evaluated an individual-track
+            <em>Scatter Plot</em> color-coded by genre against an aggregated <em>Line Graph</em>.
+            The scatter plot was chosen to preserve individual catalog outliers (such as pre-1980
+            classics charting in 2026) and within-year rank variance that annual trend lines would smooth away.
+          </figcaption>
+        </figure>
+
+        <figure class="docs-figure">
+          <img
+            src="images/sketch-q3-duration.jpg"
+            alt="Hand-drawn sketch of a vertically aligned dual-panel bar chart showing average Deezer rank above song count by duration bracket"
+          />
+          <figcaption>
+            <strong>Sketch 3 — Track Duration vs. Rank &amp; Count:</strong> Evaluated a
+            <em>Vertically Aligned Multi-Panel Chart</em> (<code>Avg Deezer Rank</code> stacked above
+            <code>Song Count</code> across shared duration brackets) against a raw continuous scatter plot.
+            Binned small multiples eliminate heavy overplotting while exposing sample-size effects behind
+            extreme duration averages.
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>Initial Exploration &amp; Iterative D3 Builds</h3>
+      <div class="figure-grid figure-grid--2col">
+        <figure class="docs-figure">
+          <img
+            src="images/explore-release-year-scatter.png"
+            alt="Preliminary D3 scatter plot of release years from 1936 to 2026 showing extreme clustering in recent years"
+          />
+          <figcaption>
+            <strong>Exploratory Scatter Plot (1936-2026):</strong> Plotting raw release dates against
+            <code>deezer_rank</code> immediately exposed two structural challenges: a sparse historical
+            tail stretching back to 1936 and severe right-skewed overplotting between 2020 and 2026.
+            This finding directly motivated adding categorical genre colors, hover dimming, and a
+            horizontal brush-to-zoom interaction.
+          </figcaption>
+        </figure>
+
+        <figure class="docs-figure">
+          <img
+            src="images/proto-1-chart1-basic.png"
+            alt="Build 1 minimal prototype of Chart 1 showing the Other category compressing the vertical scale"
+          />
+          <figcaption>
+            <strong>Build 1 — Minimal Chart 1 Prototype:</strong> Rendered the initial grouped bar
+            structure for genre tiers. Testing with live CSV counts revealed that the catch-all
+            <code>"Other"</code> Niche bar towered above every named genre, compressing the y-axis and
+            making differences among the top six genres hard to read without a dedicated toggle.
+          </figcaption>
+        </figure>
+      </div>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/proto-2-legend-overlap.png"
+          alt="Build 2 prototype showing Chart 2 legend labels overlapping dense 2010 to 2026 scatter points"
+        />
+        <figcaption>
+          <strong>Build 2 — Labels &amp; Legends Overlap Diagnosis:</strong> Adding axis titles and
+          color legends exposed a layout collision in Chart 2: the 7-genre legend overlapped dense
+          2010-2026 data points on the right edge of the plot area.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+            src="images/proto-3-chart3-panels.png"
+            alt="Build 3 prototype implementing the vertically aligned dual-panel duration chart"
+        />
+        <figcaption>
+            <strong>Build 3 — Dual-Panel Duration Architecture:</strong> Implemented Chart 3 with
+            aligned <code>Avg Deezer Rank</code> and <code>Song Count</code> scales sharing a single
+            ordinal duration axis. Following this build, widening <code>margin.right</code> to
+            <code>165px</code>, adding the <code>Hide "Other" Genres</code> toggle and popularity-tier
+            filter, and wrapping each view in styled analytical cards produced the final dashboard.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 4. Design Rationale -->
+    <section id="design-rationale" class="docs-section">
+      <h2>Design Rationale</h2>
+      <p>
+        Every visual channel, color scale, layout margin, and interactive control in the final
+        dashboard was chosen to support fast perceptual decoding and cross-view synthesis:
+      </p>
+
+      <table class="docs-table">
+        <thead>
+          <tr>
+            <th>View</th>
+            <th>Visual Form</th>
+            <th>Position &amp; Size Channels</th>
+            <th>Color Encoding</th>
+            <th>Interactive Mechanisms</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Chart 1</strong><br />Genre vs. Tier</td>
+            <td>Grouped Bar Chart</td>
+            <td><code>x0</code>: Genre (sorted descending by mean rank)<br /><code>x1</code>: Popularity tier<br /><code>y</code>: Song count</td>
+            <td>Ordered 4-step semantic scale (<code>#00d300</code> to <code>#e24414</code>)</td>
+            <td>Bar hover tooltip, <code>Hide "Other" Genres</code> toggle, Genre &amp; Tier dropdowns</td>
+          </tr>
+          <tr>
+            <td><strong>Chart 2</strong><br />Release Timeline</td>
+            <td>Temporal Scatter Plot</td>
+            <td><code>x</code>: <code>release_date</code> (<code>d3.scaleTime</code>)<br /><code>y</code>: <code>deezer_rank</code> (<code>d3.scaleLinear</code>)</td>
+            <td>Qualitative 7-genre palette with neutral gray for <code>"Other"</code></td>
+            <td>Horizontal <code>d3.brushX</code> zoom, double-click reset, CSS sibling hover dimming, track tooltip</td>
+          </tr>
+          <tr>
+            <td><strong>Chart 3</strong><br />Duration Analysis</td>
+            <td>Vertically Aligned Multi-Panel Bar Chart</td>
+            <td>Shared <code>x</code>: 7 duration brackets<br />Top <code>y</code>: Mean <code>deezer_rank</code><br />Bottom <code>y</code>: Track count</td>
+            <td>Steel blue (<code>#497EC2</code>) for rank vs. slate gray (<code>#8E96A0</code>) for volume</td>
+            <td>Synchronized dual-metric tooltip across both panels + global Genre/Tier filters</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1. Dual Color Palettes Matched to Data Semantics</h3>
+      <ul class="docs-list">
+        <li>
+          <strong>Chart 1 Ordered Green-to-Red Popularity Scale:</strong> Because
+          <code>popularity_tier</code> represents a strict rank hierarchy from mainstream hits to
+          long-tail tracks, Chart 1 uses an ordered four-step gradient—
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#00d300;"></span><code>#00d300</code></span>
+          (Mega-Hit &ge;900k),
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#91d50a;"></span><code>#91d50a</code></span>
+          (High 700k-899k),
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#ebe825;"></span><code>#ebe825</code></span>
+          (Moderate 500k-699k), and
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#e24414;"></span><code>#e24414</code></span>
+          (Niche &lt;500k). Viewers can immediately gauge each genre's hit-to-niche ratio at a glance.
+        </li>
+        <li>
+          <strong>Chart 2 Qualitative 7-Genre Palette:</strong> Because music genres are nominal
+          categories without intrinsic numerical order, Chart 2 switches to distinct hues—
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#E8648A;"></span>Pop (<code>#E8648A</code>)</span>,
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#7E4F9E;"></span>Metal (<code>#7E4F9E</code>)</span>,
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#497EC2;"></span>Alternative (<code>#497EC2</code>)</span>,
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#DFB43A;"></span>Brazilian Music (<code>#DFB43A</code>)</span>,
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#34AD9C;"></span>Asian Music (<code>#34AD9C</code>)</span>,
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#EE7E36;"></span>Reggaeton (<code>#EE7E36</code>)</span>, and
+          <span class="swatch-inline"><span class="swatch-dot" style="background:#8E96A0;"></span>Other (<code>#8E96A0</code>)</span>.
+          Assigning neutral gray to <code>"Other"</code> visually recedes miscellaneous tracks so the
+          six focal genres pop cleanly against the background.
+        </li>
+      </ul>
+
+      <h3>2. Layout Geometry &amp; Overplotting Mitigation</h3>
+      <p>
+        All three SVG canvases share a uniform <code>700px</code> outer width with
+        <code>margin.right = 165px</code>, dedicating a clean right-hand gutter
+        (<code>translate(width + 15, 0)</code>) for legends so labels never collide with plotted marks.
+        In Chart 2, scatter points render at <code>r = 3.5</code> and <code>fill-opacity = 0.65</code>,
+        paired with a CSS <code>:has(circle:hover)</code> rule that dims sibling points to
+        <code>0.15</code> opacity while outlining the active circle—turning dense clusters into
+        inspectable individual records. In Chart 3, suppressing redundant x-axis tick text on the top
+        panel vertically links mean rank directly above track count without wasted whitespace.
+      </p>
+
+      <h3>3. Coordinated Interactivity &amp; Progressive Disclosure</h3>
+      <p>
+        Rather than stacking three tall charts vertically and forcing excessive scrolling, the
+        <code>View Chart</code> selector presents one focused analytical panel at a time while
+        keeping <code>Filter by Genre</code>, <code>Filter by Popularity</code>, and
+        <code>Hide "Other" Genres</code> synchronized in <code>updateDashboard()</code>. Meanwhile,
+        Chart 2 layers a horizontal <code>d3.brushX()</code> beneath the SVG circles (with an SVG
+        <code>&lt;clipPath&gt;</code>) so users can drag across any historical era to zoom in
+        smoothly and double-click anywhere on the SVG to reset the full timeline.
+      </p>
+    </section>
+
+    <!-- 5. Insight & Data Exploration -->
+    <section id="data-insights" class="docs-section">
+      <h2>Insight &amp; Data Exploration</h2>
+      <p>
+        Applying the interactive controls across the three views uncovered distinct structural
+        patterns in how genre, catalog age, and song length relate to 2026 streaming rank.
+      </p>
+
+      <!-- Question 1 Insights -->
+      <h3>Q1: Genre Distribution Across Popularity Tiers</h3>
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart1-with-other.png"
+          alt="Final Chart 1 showing all genres including Other, where Other Niche reaches 1,328 songs and compresses the vertical axis"
+        />
+        <figcaption>
+          <strong>Scale Dominance of Long-Tail Genres:</strong> With <code>"Other"</code> visible,
+          its <code>Niche (&lt;500k)</code> bar reaches <strong>1,328 songs</strong>, compressing
+          the y-axis and confirming that the vast majority of non-top-6 tracks sit in lower popularity tiers.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart1-hide-other.png"
+          alt="Final Chart 1 with Hide Other Genres checked and tooltip inspecting Reggaeton Moderate tier at 52 songs"
+        />
+        <figcaption>
+          <strong>Top-6 Genre Hierarchy (<code>Hide "Other" Genres</code> Active):</strong> Removing
+          <code>"Other"</code> rescales the y-axis to reveal clear structural differences among the
+          leading genres. <strong>Pop</strong> ranks first overall and is top-heavy, recording
+          <strong>30 Mega-Hits (&ge;900k)</strong> compared to only <strong>15 Niche (&lt;500k)</strong>
+          tracks. By contrast, mid-chart genres like <strong>Reggaeton</strong> cluster in the middle
+          tiers, peaking at <strong>52 Moderate (500k-699k)</strong> songs.
+        </figcaption>
+      </figure>
+
+      <!-- Question 2 Insights -->
+      <h3>Q2: Release Date vs. Deezer Rank</h3>
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart2-full-timeline.png"
+          alt="Final Chart 2 full timeline view from 1930 to 2030 showing right-skewed density and catalog longevity"
+        />
+        <figcaption>
+          <strong>Full Timeline Overview (1930-2030):</strong> While track volume accelerates sharply
+          after 2010, legacy recordings appear across every decade and span the full vertical range of
+          <code>deezer_rank</code>—demonstrating that catalog age alone does not cap 2026 streaming rank.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart2-oldest-1936.png"
+          alt="Final Chart 2 tooltip inspecting the oldest track in the dataset from 1936-04-08"
+        />
+        <figcaption>
+          <strong>Earliest Catalog Entry (1936):</strong> Hovering over the leftmost point isolates
+          the oldest track in the dataset: <strong>Blind Boy Fuller — <em>"I'm a Rattlesnakin' Daddy"</em></strong>
+          (released <code>1936-04-08</code>, Deezer Rank <strong>23,033</strong>), representing early
+          blues catalog endurance in modern streaming archives.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart2-zoom-1976-2010.png"
+          alt="Final Chart 2 brushed zoom from 1976 to 2010 highlighting AC/DC Highway to Hell at rank 978,152"
+        />
+        <figcaption>
+          <strong>Brushed Zoom (1976-2010) — Evergreen Classic Rock/Metal Hits:</strong> Brushing into
+          the late-20th-century window separates classic catalog staples from modern releases.
+          <strong>AC/DC — <em>"Highway to Hell"</em></strong> (released <code>1979-07-27</code>)
+          achieves a Deezer Rank of <strong>978,152</strong>, outperforming the vast majority of
+          2026 releases.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart2-zoom-2026.png"
+          alt="Final Chart 2 brushed zoom into 2026 highlighting Ronisia Cuenta at rank 999,724"
+        />
+        <figcaption>
+          <strong>Brushed Zoom (2026) — Peak Contemporary Chart Velocity:</strong> Zooming tightly
+          into <code>2026</code> resolves overplotted current-year releases into distinct tracks,
+          including top-ranking contemporary hits such as <strong>Ronisia — <em>"Cuenta (feat. Meryl &amp; Shay)"</em></strong>
+          (released <code>2026-10-02</code>, Deezer Rank <strong>999,724</strong>).
+        </figcaption>
+      </figure>
+
+      <!-- Question 3 Insights -->
+      <h3>Q3: Track Duration vs. Average Rank &amp; Song Volume</h3>
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart3-all-genres.png"
+          alt="Final Chart 3 unfiltered baseline showing average Deezer score of 454,015 for under 2:30 and volume peaking at 3:00 to 3:30"
+        />
+        <figcaption>
+          <strong>Global Duration Baseline (All Genres):</strong> Across all 2,568 tracks, release
+          volume peaks in the standard radio/streaming sweet spot of <strong>3:00-3:30</strong>, while
+          short tracks under <strong>&lt;2:30</strong> maintain a solid baseline of
+          <strong>236 songs</strong> with an Average Deezer Score of <strong>454,015</strong>. Overall,
+          average rank declines sharply for tracks longer than <strong>&gt;5:00</strong>, dropping to
+          roughly <strong>~340k</strong>.
+        </figcaption>
+      </figure>
+
+      <figure class="docs-figure docs-figure--full">
+        <img
+          src="images/final-chart3-metal-filter.png"
+          alt="Final Chart 3 filtered to Metal showing 33 of 100 songs in the over 5:00 bracket with an average Deezer score of 601,719"
+        />
+        <figcaption>
+          <strong>Genre-Specific Reversal (<code>Metal</code> Filter Active):</strong> Filtering to
+          <strong>Metal</strong> flips the global duration penalty. Rather than losing popularity
+          past five minutes, <strong>33 of 100 Metal tracks</strong> fall into the
+          <strong>&gt;5:00</strong> bracket and post a strong Average Deezer Score of
+          <strong>601,719</strong>—demonstrating that listener tolerance for extended song structures
+          is strongly genre-dependent.
+        </figcaption>
+      </figure>
+    </section>
+
+    <footer class="docs-footer">
+      <p>
+        N328 Interactive Data Visualization Final Project &bull;
+        <a href="index.html">Return to Interactive Dashboard</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2026 Music Streaming Trends</title>
+    <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <header>
+            <h1>2026 Music Streaming Trends</h1>
+            <nav>
+                <a href="index.html" aria-current="page">Visualization</a> |
+                <a href="docs.html">Design & Documentation</a>
+            </nav>
+        </header>
+
+        <!-- Interactive filter controls live here -->
+        <section id="controls">
+            <div class="control-group">
+                <label for="chart-select">View Chart:</label>
+                <select id="chart-select">
+                    <option value="chart-1">Genre vs. Popularity Tier</option>
+                    <option value="chart-2">Release Date vs. Deezer Rank</option>
+                    <option value="chart-3">Track Duration vs. Rank &amp; Count</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="genre-select">Filter by Genre:</label>
+                <select id="genre-select">
+                    <option value="All">All</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="tier-select">Filter by Popularity:</label>
+                <select id="tier-select">
+                    <option value="All">All</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="hide-other">Hide "Other" Genres
+                </label>
+            </div>
+        </section>
+
+        <!-- Empty containers that D3 will inject <svg> charts into -->
+        <main class="dashboard">
+            <!-- Chart 1 Panel -->
+            <article class="chart-panel">
+                <div class="chart-header">
+                    <h2>Genre Distribution Across Popularity Tiers</h2>
+                    <p class="chart-question">
+                        Analytical Question:
+                        What are the top 6 genres this year in terms of popularity,
+                        and how do their song counts break down across popularity tiers?
+                    </p>
+                    <p class="interaction-hint"><strong>Interact:</strong> 
+                        Hover over any bar to inspect exact track counts; 
+                        use the filters above to isolate a genre or tier.</p>
+                </div>
+                <div id="chart-1" class="chart-card"></div>
+            </article>
+
+            <!-- Chart 2 Panel (Highlight Brush & Reset) -->
+            <article class="chart-panel">
+                <div class="chart-header">
+                    <h2>Release Timeline vs. Deezer Rank</h2>
+                    <p class="chart-question">
+                        Analytical Question: 
+                        How do the Deezer rankings and genre mix of tracks 
+                        released in previous years compare to more recent 
+                        releases on the 2026 charts?
+                    </p>
+                    <p class="interaction-hint interaction-hint--highlight">
+                        <strong>Zoom &amp; Reset:</strong> 
+                        Click and drag horizontally across the plot to zoom into 
+                        a date window; <strong>double-click</strong> anywhere on 
+                        the chart to reset.
+                    </p>
+                </div>
+                <div id="chart-2" class="chart-card"></div>
+            </article>
+
+            <!-- Chart 3 Panel -->
+            <article class="chart-panel">
+                <div class="chart-header">
+                    <h2>Track Duration vs. Average Rank &amp; Song Volume</h2>
+                    <p class="chart-question">
+                        Analytical Question:
+                        Does the duration of a song play a part in its popularity?
+                    </p>
+                    <p class="interaction-hint"><strong>Interact:</strong> 
+                        Hover over bars in either panel to compare mean Deezer rank 
+                        against total track count per duration bracket.
+                    </p>
+                </div>
+                <div id="chart-3" class="chart-card"></div>
+            </article>
+        </main>
+
+        <!-- Hidden tooltip div moved around by D3 on mouseover -->
+        <div id="tooltip" class="tooltip" style="opacity: 0;"></div>
+
+        <!-- Load D3 first, then your own script -->
+        <script src="https://d3js.org/d3.v7.min.js"></script>
+        <script src="main.js"></script>
+    </body>
+</html>
